@@ -216,7 +216,6 @@ body>footer .wrap{grid-template-columns:1fr 1fr}
 :root{--head:66px}
 body{font-size:16.5px}
 .wrap{max-width:1180px}
-.top .wrap{max-width:none;padding-left:max(32px,calc(50vw - 590px + 32px));padding-right:max(32px,calc(50vw - 590px + 32px))}
 h1{font-size:clamp(42px,3.9vw,60px)}
 h2{font-size:clamp(32px,2.9vw,44px)}
 h3{font-size:19px}
