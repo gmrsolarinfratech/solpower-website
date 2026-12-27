@@ -543,11 +543,15 @@ export class PlantScene {
     /* material waiting beside the row */
     this.stack = [-7, 6].map((x) => { const g = new THREE.Group(); g.position.set(x, 0, 7.7); const b = build([[box(2.5, 0.16, 1.3), '#A97C46', [0, 0.08, 0]]]); g.add(b); g.pile = build([[box(2.3, 0.9, 1.14), '#1A2C47', [0, 0.62, 0]], [box(2.32, 0.03, 1.16), '#C3CDD2', [0, 0.4, 0]], [box(2.32, 0.03, 1.16), '#C3CDD2', [0, 0.62, 0]], [box(2.32, 0.03, 1.16), '#C3CDD2', [0, 0.84, 0]], [box(2.32, 0.03, 1.16), '#C3CDD2', [0, 1.06, 0]], [box(2.26, 0.01, 1.10), '#182C48', [0, 1.08, 0]]]); g.add(g.pile); S.add(g); return g; });
     this.carried = [0, 1].map(() => { const m = new THREE.Mesh(this.modGeo, mm); m.castShadow = true; S.add(m); return m; });
-    /* load test: a beam on timber blocks, a jack on the pile and two dials */
-    const tb = []; for (const x of [-1.5, 1.5]) for (let k = 0; k < 3; k++) tb.push([box(k % 2 ? 0.8 : 0.36, 0.3, k % 2 ? 0.36 : 0.8), k % 2 ? '#7D6146' : '#8E7050', [x, 0.16 + k * 0.31, 0]]);
+    /* pull-out load test: the beam sits on two timber cribs, a jack on the beam pulls the pile up by a steel rod */
+    const tb = []; for (const x of [-1.5, 1.5]) {
+      for (let k = 0; k < 4; k++) for (const o of [-0.31, 0.31]) tb.push([k % 2 ? box(0.27, 0.26, 0.92) : box(0.92, 0.26, 0.27), ['#8E7050', '#7D6146', '#957757', '#846849'][k], [x + (k % 2 ? o : 0), 0.13 + k * 0.26, k % 2 ? 0 : o]]);
+      tb.push([box(0.8, 0.035, 0.36), '#58646A', [x, 1.0575, 0]]);   // bearing plate: fills the space from the timber (1.04) to the beam (1.075)
+    }
     this.test = new THREE.Group(); this.test.position.set(1.2, 0, 2.7);
-    this.test.add(build([...tb, [box(4.2, 0.26, 0.1), '#6E4236', [0, 1.24, 0]], [box(4.2, 0.05, 0.3), '#7A4B3D', [0, 1.38, 0]], [box(4.2, 0.05, 0.3), '#7A4B3D', [0, 1.1, 0]], [cyl(0.12, 0.12, 0.7), C.steel, [0, 0.3, 0]], [cyl(0.24, 0.24, 0.04), C.steel, [0, 0.66, 0]], [cyl(0.05, 0.05, 0.9), '#58646A', [0, 1.48, 0]]]));
-    this.jack = build([[cyl(0.13, 0.13, 0.36), '#E9B11E', [0, 0, 0]], [cyl(0.08, 0.08, 0.1), '#58646A', [0, 0.22, 0]]]); this.jack.position.set(0, 1.62, 0); this.test.add(this.jack);
+    this.test.add(build([...tb, [box(4.2, 0.26, 0.1), '#6E4236', [0, 1.24, 0]], [box(4.2, 0.05, 0.3), '#7A4B3D', [0, 1.38, 0]], [box(4.2, 0.05, 0.3), '#7A4B3D', [0, 1.1, 0]], [cyl(0.12, 0.12, 0.7), C.steel, [0, 0.3, 0]], [cyl(0.24, 0.24, 0.04), C.steel, [0, 0.66, 0]], [cyl(0.045, 0.045, 1.3), '#8C979B', [0, 1.3, 0]], [cyl(0.1, 0.1, 0.16, 16), '#58646A', [0, 0.76, 0]], [box(0.42, 0.035, 0.34), '#58646A', [0, 1.4225, 0]], ...[-1.5, -0.35, 0.35, 1.5].map((x) => [box(0.03, 0.24, 0.28), '#6E4236', [x, 1.24, 0]])]));
+    this.jack = build([[cyl(0.13, 0.13, 0.36), '#E9B11E', [0, 0, 0]]]); this.jack.position.set(0, 1.62, 0); this.test.add(this.jack);
+    this.ram = build([[cyl(0.08, 0.08, 0.16), '#B9C2C6', [0, 0.16, 0]], [cyl(0.075, 0.075, 0.07, 6), '#58646A', [0, 0.275, 0]]]); this.test.add(this.ram);
     this.dial = new THREE.Group(); this.dial.scale.setScalar(0.42); this.dial.position.set(0, 2.02, 0.02); this.dial.add(build([[cyl(0.3, 0.3, 0.08, 24), C.white, [0, 0, 0], [Math.PI / 2, 0, 0]], [new THREE.TorusGeometry(0.3, 0.035, 6, 24), C.dark, [0, 0, 0.03]], [box(0.05, 0.5, 0.05), '#58646A', [0, -0.5, 0]]]));
     this.needle = build([[box(0.035, 0.25, 0.02), '#D8301F', [0, 0.1, 0.07]]]); this.dial.add(this.needle); this.test.add(this.dial); S.add(this.test);
     this.test.add(build([[rbox(0.5, 0.12, 0.2, 0.03), '#C9452F', [1.0, 0.1, 0.62]], [cyl(0.055, 0.055, 0.42, 14), '#3B4347', [1.0, 0.2, 0.62], [0, 0, H2]], [hose([[0.78, 0.2, 0.62], [0.5, 0.05, 0.5], [0.3, 0.5, 0.3], [0.13, 1.5, 0.08]], 0.014), '#15181A']]));
@@ -686,7 +690,7 @@ export class PlantScene {
     /* 1 survey: the station sights each position and a flag goes in */
     const sv = t < 9.4 && site && t > 3.2; show(this.station, t > 3.2 && t < 9.4); this.station.position.set(-14.6, 0, 1.4);
     const FT = (i) => (i % 2 ? 8.4 : 5.55) + Math.floor(i / 2) * 0.12, order = [0, 2, 4, 6, 1, 3, 5], at = order[cl(Math.floor((t - 5.1) / 0.55), 0, 6)];
-    for (let i = 0; i < POSTS; i++) { const k = es(t, FT(i) - 0.1, FT(i) + 0.2), s0 = R0 + (i % 4) * RT, out = 1 - es(t, s0 + 0.5, s0 + 0.75); this.flags[i].position.set(px(i), (k - 1) * 0.45, 0); this.flags[i].scale.setScalar(Math.max(0.001, k * out)); show(this.flags[i], k * out > 0.01 && t < 21.4 && !intro || k > 0.01 && t < 6 && t > 5); }
+    for (let i = 0; i < POSTS; i++) { const k = es(t, FT(i) - 0.1, FT(i) + 0.2), s0 = R0 + (i % 4) * RT, out = 1 - es(t, s0 + 0.5, s0 + 0.75); this.flags[i].position.set(px(i), (k - 1) * 0.45, 0); this.flags[i].scale.setScalar(Math.max(0.001, k * out * (t >= 9.4 && t < 13.4 && Math.abs(px(i) - 1.2) < 2.2 ? 0 : 1))); show(this.flags[i], k * out > 0.01 && t < 21.4 && !intro || k > 0.01 && t < 6 && t > 5); }
     show(this.laser, sv && t > 5.1 && t < 9);
     if (this.laser.visible) { const a = V(-14.6, 1.38, 1.4), b = V(px(at), 0.9, 0), v = b.clone().sub(a); this.laser.position.copy(a); this.laser.scale.x = v.length(); this.laser.rotation.set(0, -Math.atan2(v.z, v.x), Math.asin(v.y / v.length())); }
     if (sv) {
@@ -702,7 +706,7 @@ export class PlantScene {
     /* 2 load test: the jack pushes, the dials are read */
     const lt = t >= 9.4 && t < 13.4; show(this.test, lt);
     if (lt) {
-      const load = es(t, 10.2, 12.6); this.jack.position.y = 1.62 - load * 0.035; this.needle.rotation.z = lerp(2.1, -1.7, load) + (load > 0 && load < 1 ? busy * 0.03 : 0);
+      const load = es(t, 10.2, 12.6); this.ram.position.y = 1.62 + load * 0.035; this.dial.position.y = 2.02 + load * 0.035; this.needle.rotation.z = lerp(2.1, -1.7, load) + (load > 0 && load < 1 ? busy * 0.03 : 0);
       const pump = load > 0 && load < 1 ? Math.sin(t * 5) : 0; this.lever.rotation.z = -0.5 + pump * 0.3; const la = -this.lever.rotation.z, lx = 2.38 + Math.sin(la) * 0.7, ly = 0.18 + Math.cos(la) * 0.7;
       { W[3].set(2.98, 3.62, -2.35, { bend: 0.5, squat: 0.22, hands: [[lx, ly, 3.36], [lx - 0.02, ly - 0.1, 3.34]] }); W[4].set(-0.35, 3.75, 2.35, { hands: this.holdTablet(-0.35, 3.75, 2.35), look: [0, 0.25] }); W[5].set(3.75, 1.75, -1.5, {}); }
     }
