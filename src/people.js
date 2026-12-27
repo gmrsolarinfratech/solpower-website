@@ -1,0 +1,153 @@
+/* The site crew of the opening film: real human figures with work clothes, vest,
+   gloves, boots and helmet.
+
+   models/worker.bin holds one figure (made from MakeHuman data, CC0 licence) with
+   19 simple bones. Each worker shares it and only has its own pose. A pose is set
+   in one call, person.set(), from where the feet, hands and back should be; the
+   elbows and knees are worked out here. */
+import * as THREE from 'three';
+
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const M = () => new THREE.Matrix4();
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+
+export async function loadPeople(url) {
+  const pic = async (name, colour = true) => {
+    const t = await new THREE.TextureLoader().loadAsync(url + name); if (colour) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  };
+  const [buf, people, people1, people2, cloth, clothN, vestO, vestL] = await Promise.all([
+    fetch(url + 'worker.bin').then((r) => { if (!r.ok) throw new Error('worker.bin ' + r.status); return r.arrayBuffer(); }),
+    pic('people.webp'), pic('people-1.webp'), pic('people-2.webp'), pic('cloth.webp'), pic('cloth-n.webp', false), pic('vest-orange.webp'), pic('vest-lime.webp'),
+  ]);
+  const n = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), o = 4 + n, geo = {};
+  for (const [name, p] of Object.entries(head.parts)) {
+    const g = geo[name] = new THREE.BufferGeometry(), pos = new Float32Array(p.n * 3), raw = new Int16Array(buf, o + p.p, p.n * 3);
+    for (let i = 0; i < pos.length; i++) pos[i] = raw[i] / 16000;
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(buf, o + p.q, p.n * 4), 4, true));
+    g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(buf, o + p.u, p.n * 2), 2, true));
+    g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(buf, o + p.b, p.n * 4), 4));
+    g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(buf, o + p.w, p.n * 4), 4, true));
+    g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, o + p.i, p.t), 1));
+  }
+  const rest = {}; head.bones.forEach((b, i) => { rest[b] = V(...head.rest[i]); });
+  return { bones: head.bones, rest, palm: head.palm.map((p) => V(...p)), geo, tex: { faces: [people, people1, people2], cloth, clothN, vestO, vestL } };
+}
+
+/* a frame of three axes from a direction and the way the joint bends */
+function frame(dir, bend) {
+  const u = dir.clone().normalize(), n = V().crossVectors(u, bend).normalize(), b = V().crossVectors(n, u);
+  return M().makeBasis(u, n, b);
+}
+/* the middle joint of a two-part limb that starts at a and should end at t */
+function joint(a, t, l1, l2, bend) {
+  const d = V().subVectors(t, a); let L = d.length(); const max = (l1 + l2) * 0.998, min = Math.abs(l1 - l2) + 0.03;
+  d.normalize(); L = cl(L, min, max); const end = a.clone().addScaledVector(d, L);
+  const k = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Math.sqrt(Math.max(0, l1 * l1 - k * k));
+  const side = bend.clone().addScaledVector(d, -bend.dot(d)); if (side.lengthSq() < 1e-6) side.set(0, 0, 1); side.normalize();
+  return [a.clone().addScaledVector(d, k).addScaledVector(side, h), end];
+}
+
+const SKIN = ['#ffffff', '#e2d2c8', '#f6e9e0', '#cdb8ab'], CLOTH = ['#ffffff', '#dfe6f2', '#f4ead9', '#c9d2d8', '#ffffff'], HATS = ['#F7F8F6', '#FFC61A', '#FFC61A', '#FFC61A'];
+
+export class Person {
+  constructor(kit, i, mats, small) {
+    this.kit = kit; this.i = i; const R = this.R = kit.rest;
+    this.g = new THREE.Group(); this.g.visible = false;
+    this.bones = kit.bones.map(() => { const b = new THREE.Bone(); b.matrixAutoUpdate = false; this.g.add(b); return b; });
+    this.at = Object.fromEntries(kit.bones.map((b, k) => [b, k]));
+    const sk = new THREE.Skeleton(this.bones, kit.bones.map(() => M()));
+    const add = (name, mat) => { const m = new THREE.SkinnedMesh(kit.geo[name], mat); m.bind(sk, M()); m.castShadow = !small || name === 'cloth' || name === 'body'; m.receiveShadow = name !== 'hat'; m.frustumCulled = false; this.g.add(m); return m; };
+    add('body', mats.body[(i * 7) % 12]); add('cloth', mats.cloth[i % 5]); add('vest', i % 3 === 1 ? mats.vestL : mats.vestO); add('hat', mats.hat[i % 4]);
+    this.scale = 1.02 + 0.045 * Math.sin(i * 2.7); this.g.scale.setScalar(this.scale);
+    this.face = V(1 + 0.045 * Math.sin(i * 4.1 + 1), 1 + 0.04 * Math.sin(i * 2.3 + 2), 1 + 0.035 * Math.sin(i * 5.9));   // no two heads have quite the same shape
+    const len = (a, b) => R[a].distanceTo(R[b]);
+    this.len = { arm: len('armL', 'foreL'), fore: len('foreL', 'handL'), hand: kit.palm[0].distanceTo(R.handL), thigh: len('thighL', 'shinL'), shin: len('shinL', 'footL') };
+  }
+
+  /* x, z      where the person stands          head   which way they face (0 = towards us)
+     step      metres walked so far, or null    dir    which way the steps go (0 = forwards, + = to their left)
+     go        0 to 1: from standing to walking bend   how far they lean forward (radians)
+     arms      arm angle: 0 down, 1.57 ahead, 3.1 up (arms2 for the left arm, seen from us)
+     hands     [[x,y,z],[x,y,z]] points in the scene that the right and left hand should hold
+     squat     how far the hips go down (metres) */
+  set(x, z, head = 0, { step = null, dir = 0, go = 1, arms = 0, arms2 = arms, bend = 0, hands = null, squat = 0, look = null } = {}) {
+    const { R, len, i } = this, g = this.g, s = this.scale; g.visible = true; g.scale.setScalar(s); g.position.set(x, 0, z); g.rotation.set(0, head, 0);
+    const walk = step !== null && go > 0, w = walk ? go : 0, P = {};
+    /* one full cycle (two steps) covers CYCLE metres; a foot on the ground stays where it is */
+    const fwd = Math.abs(Math.cos(dir)), CYCLE = 0.72 + 0.56 * fwd, A = CYCLE * 0.31, cyc = walk ? step / s / CYCLE + i * 0.37 : 0, sw = w * fwd * Math.cos(cyc * Math.PI * 2 + 0.2);
+    /* hips and back */
+    const still = 1 - w, lean = 0.05 * w * fwd, crouch = squat + bend * 0.07 + 0.012 + 0.028 * w;
+    const hip = V(still * 0.018 * Math.sin(i * 1.9) - w * 0.016 * Math.sin(cyc * Math.PI * 2 + 0.4), R.hips.y - crouch + w * 0.014 * Math.cos(cyc * Math.PI * 4 + Math.PI * 0.9), R.hips.z - bend * 0.16);
+    const turn = (rx, ry, rz = 0) => M().makeRotationFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ'));
+    const place = (bone, at, rot) => { P[bone] = M().makeTranslation(at.x, at.y, at.z).multiply(rot).multiply(M().makeTranslation(-R[bone].x, -R[bone].y, -R[bone].z)); };
+    const from = (bone, name) => R[name].clone().applyMatrix4(P[bone]);
+    const b = bend + lean;
+    place('hips', hip, turn(b * 0.35, -sw * 0.08 + still * 0.04 * Math.sin(i * 3.1), 0));
+    place('spine', from('hips', 'spine'), turn(b * 0.68, sw * 0.01));
+    place('chest', from('spine', 'chest'), turn(b, sw * 0.07));
+    place('neck', from('chest', 'neck'), turn(b * 0.72, 0));
+    const lx = look ? look[0] : 0.10 * Math.sin(i * 4.7), ly = look ? look[1] : 0;
+    place('head', from('neck', 'head'), turn(b * 0.35 + ly, lx)); P.head.multiply(M().makeTranslation(R.head.x, R.head.y, R.head.z)).scale(this.face).multiply(M().makeTranslation(-R.head.x, -R.head.y, -R.head.z));
+    const back = turn(b, sw * 0.07);
+    /* arms: 0 = the person's left (R side of the picture when they face us) */
+    const inv = M().makeRotationY(-head);
+    ['L', 'R'].forEach((side, k) => {
+      const q = k ? -1 : 1, a = k ? arms : arms2, up = cl((a - 1.2) / 1.6);
+      let raise = up * 0.30; let target = null;
+      if (hands && hands[k ? 0 : 1]) {
+        const h = hands[k ? 0 : 1]; target = V(h[0] - x, h[1], h[2] - z).applyMatrix4(inv).divideScalar(s); target.held = true;
+        raise = cl((target.y - 1.35) / 0.55) * 0.34;
+      }
+      place('clav' + side, from('chest', 'clav' + side), back.clone().multiply(turn(0, 0, q * raise)));
+      const sh = from('clav' + side, 'arm' + side), reach = len.arm + len.fore + len.hand;
+      let bendDir = V(q * 0.35, -0.55, -0.75);
+      if (!target) {
+        const swing = a === 0 ? -sw * q * 0.34 + w * 0.06 : 0, t = a + swing, r = reach * (a === 0 ? 0.975 - w * 0.03 - 0.03 * Math.max(0, swing) : 0.80 + 0.13 * Math.abs(Math.cos(a)));
+        target = sh.clone().add(V(q * (0.075 + 0.04 * Math.sin(t)) * (a > 0 ? 0.6 : 1), -Math.cos(t) * r, Math.sin(t) * r + (a === 0 ? 0.03 : 0)));
+        if (a > 2) bendDir = V(q * 1, -0.2, 0.25);
+      } else if (target.y > sh.y + 0.05) bendDir = V(q * 0.85, -0.75, 0.15); else bendDir = V(q * 0.5, -0.7, -0.6);
+      /* the hand is held in line with the forearm */
+      const [el, end] = joint(sh, target, len.arm, len.fore + len.hand, bendDir), wr = el.clone().lerp(end, len.fore / (len.fore + len.hand));
+      const r0 = R['arm' + side], e0 = R['fore' + side], w0 = R['hand' + side], h0 = this.kit.palm[k], b0 = V(0, -0.15, -1);
+      const poleAt = (d) => { const p = bendDir.clone(); return p.addScaledVector(d, -p.dot(d)).normalize(); };
+      const d1 = V().subVectors(el, sh).normalize(), d2 = V().subVectors(end, el).normalize();
+      place('arm' + side, sh, frame(d1, poleAt(d1)).multiply(frame(V().subVectors(e0, r0), b0).transpose()));
+      const roll2 = target.held ? 0 : q * 0.7 * (1 - up); place('fore' + side, el, M().makeRotationAxis(d2, roll2).multiply(frame(d2, poleAt(d2)).multiply(frame(V().subVectors(w0, e0), b0).transpose())));
+      const roll = target.held ? 0 : q * 1.8 * (1 - up); place('hand' + side, wr, M().makeRotationAxis(d2, roll).multiply(frame(d2, poleAt(d2)).multiply(frame(V().subVectors(h0, w0), b0).transpose())));
+    });
+    /* legs */
+    ['L', 'R'].forEach((side, k) => {
+      const q = k ? -1 : 1, hp = from('hips', 'thigh' + side), F = R['foot' + side];
+      const foot = V(q * (0.12 + squat * 0.18), F.y, F.z + q * 0.05 * Math.sin(i * 2.3) + squat * q * 0.22);
+      let tip = 0;
+      if (walk) {
+        let c = (cyc + (k ? 0.5 : 0)) % 1; if (c < 0) c += 1;
+        let along, lift = 0; const ST = 0.62;                        // the part of the cycle in which the foot stands on the ground
+        if (c < ST) { const u = c / ST; along = A * (1 - 2 * u); tip = u < 0.16 ? -0.26 * (1 - u / 0.16) : u > 0.62 ? 0.62 * ((u - 0.62) / 0.38) ** 1.6 : 0; }
+        else { const u = (c - ST) / (1 - ST), e = u * u * (3 - 2 * u); along = A * (2 * e - 1); lift = Math.sin(u * Math.PI) * 0.075; tip = 0.62 * (1 - e) ** 1.4 - 0.26 * e ** 2; }
+        tip *= fwd * w; if (Math.cos(dir) < -0.5) tip *= -0.4;
+        const at = V(q * (0.085 + 0.045 * (1 - fwd)) + Math.sin(dir) * along * 0.9, F.y + lift, F.z + 0.02 + Math.cos(dir) * along);
+        if (tip > 0) at.y += Math.sin(tip) * 0.135; else at.y += Math.sin(-tip) * 0.05;
+        foot.lerp(at, w);
+      }
+      const [kn, end] = joint(hp, foot, len.thigh, len.shin, V(q * 0.12, 0, 1)), b0 = V(0, 0, 1);
+      const pole = (d) => { const p = V(q * 0.12, 0, 1); return p.addScaledVector(d, -p.dot(d)).normalize(); };
+      const d1 = V().subVectors(kn, hp).normalize(), d2 = V().subVectors(end, kn).normalize();
+      place('thigh' + side, hp, frame(d1, pole(d1)).multiply(frame(V().subVectors(R['shin' + side], R['thigh' + side]), b0).transpose()));
+      place('shin' + side, kn, frame(d2, pole(d2)).multiply(frame(V().subVectors(R['foot' + side], R['shin' + side]), b0).transpose()));
+      place('foot' + side, end, turn(tip, q * 0.10));
+    });
+    for (const name in P) this.bones[this.at[name]].matrix.copy(P[name]);
+  }
+}
+
+export function peopleMaterials(kit) {
+  const { tex } = kit, std = (o) => new THREE.MeshStandardMaterial({ roughness: 0.85, ...o });
+  return {
+    body: Array.from({ length: 12 }, (_, i) => std({ map: tex.faces[(i * 5) % 3], color: SKIN[i % 4], roughness: 0.62 })),   // three faces, four skin tones
+    cloth: CLOTH.map((color) => std({ map: tex.cloth, normalMap: tex.clothN, normalScale: new THREE.Vector2(0.9, 0.9), color, roughness: 0.92, side: THREE.DoubleSide })),
+    vestO: std({ map: tex.vestO, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.7 }), vestL: std({ map: tex.vestL, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.7 }),
+    hat: HATS.map((color) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.25, side: THREE.DoubleSide })),
+  };
+}
