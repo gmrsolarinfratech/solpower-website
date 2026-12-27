@@ -8,9 +8,8 @@
   const box = document.getElementById('film');
   if (!box) return;
   const canvas = document.getElementById('film-canvas');
-  const view = box.querySelector('.film');
   const melt = document.getElementById('film-melt');
-  const strip = box.querySelector('.strip .wrap');
+  const strip = box.querySelector('.strip ol');
   const play = document.getElementById('film-play');
   const buttons = [...box.querySelectorAll('[data-stage]')];
   const less = matchMedia('(prefers-reduced-motion: reduce)');
@@ -26,7 +25,7 @@
   let t = 0, playing = false, visible = true, last = 0, raf = 0, stage = -1, sharp = 1, slow = 0, frames = 0;
 
   function size() {
-    const w = view.clientWidth, h = view.clientHeight;
+    const w = box.clientWidth, h = box.clientHeight;
     scene.resize(w, h, Math.min(devicePixelRatio || 1, w < 700 ? 1.75 : 1.6) * sharp);
   }
   function progress() {
@@ -76,19 +75,19 @@
       const film = await import('./plant-scene.js');
       ({ END, STAGES, DISSOLVE } = film);
       const people = await film.loadPeople('models/');
-      scene = new film.PlantScene(canvas, { small: view.clientWidth < 700, people });
+      scene = new film.PlantScene(canvas, { small: box.clientWidth < 700, people });
     } catch (e) { console.warn('The film could not start', e); return; }
     if (less.matches) t = STILL[7];
     size(); paint();
-    strip.hidden = false; canvas.classList.add('on');
-    let w = view.clientWidth, h = view.clientHeight;
+    strip.hidden = play.hidden = false; canvas.classList.add('on');
+    let w = box.clientWidth, h = box.clientHeight;
     new ResizeObserver(() => {
-      if (view.clientWidth === w && view.clientHeight === h) return;
-      w = view.clientWidth; h = view.clientHeight; size(); paint();
-    }).observe(view);
-    new IntersectionObserver((e) => { visible = e[0].isIntersecting; last = performance.now(); next(); }).observe(view);
+      if (box.clientWidth === w && box.clientHeight === h) return;
+      w = box.clientWidth; h = box.clientHeight; size(); paint();
+    }).observe(box);
+    new IntersectionObserver((e) => { visible = e[0].isIntersecting; last = performance.now(); next(); }).observe(box);
     document.addEventListener('visibilitychange', () => { last = performance.now(); next(); });
-    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); setPlaying(false); canvas.classList.remove('on'); strip.hidden = true; });
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); setPlaying(false); canvas.classList.remove('on'); strip.hidden = play.hidden = true; });
     play.addEventListener('click', () => setPlaying(!playing));
     buttons.forEach((b, i) => b.addEventListener('click', () => {
       if (playing) t = STAGES[i] + 0.05; else t = STILL[i];

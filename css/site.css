@@ -52,9 +52,8 @@ figcaption{padding-top:10px;font-size:17px;color:var(--soft)}
 .top nav a:hover,.top nav a[aria-current]{color:var(--leaf)}
 .top nav .btn{margin-top:20px;border:2px solid var(--lime);color:var(--green);font-size:18px}
 
-/* ---------- opening film: nothing lies on top of the picture; controls and text come below ---------- */
-main>.opening{padding:0;display:block}
-.film{position:relative;height:calc(100vh - var(--head) - 210px);height:calc(100svh - var(--head) - 210px);min-height:400px;max-height:1000px;overflow:hidden;background:#8FA9BE}
+/* ---------- opening film: the headline sits in the open sky, the buttons on the bottom edge ---------- */
+.film{position:relative;padding:0 !important;height:calc(100vh - var(--head));height:calc(100svh - var(--head));min-height:540px;max-height:1100px;overflow:hidden;background:#8FA9BE;color:#fff;display:flex;flex-direction:column;justify-content:space-between}
 .film picture{position:absolute;inset:0}
 .film picture img,.film canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .film canvas{opacity:0;pointer-events:none}
@@ -62,20 +61,21 @@ main>.opening{padding:0;display:block}
 #film-canvas.on{opacity:1}
 #film-melt.on{animation:melt .9s linear forwards}
 @keyframes melt{from{opacity:1}to{opacity:0}}
-.say{padding-top:32px;padding-bottom:56px;display:grid;gap:20px}
-.say h1{font-size:clamp(40px,11vw,60px)}
-.say p{font-size:20px;line-height:1.45;color:var(--soft);max-width:46ch}
-.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px !important;max-width:none !important}
-.acts .btn{padding-left:18px;padding-right:18px}
-.acts .outline{color:var(--green)}
-.strip{background:var(--green);color:#fff;min-height:56px}
-.strip .wrap{display:flex;align-items:center;gap:18px;min-height:56px}
-#film-play{font:600 16px/1 'Sofia Sans',sans-serif;color:#fff;background:none;border:2px solid rgba(255,255,255,.75);border-radius:4px;min-height:44px;min-width:78px;cursor:pointer}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(13,40,24,.62) 0,rgba(13,40,24,.38) 22%,rgba(13,40,24,0) 42%,rgba(13,40,24,0) 78%,rgba(13,40,24,.66) 100%)}
+.say{position:relative;width:100%;padding-top:24px}
+.say h1{color:#fff;font-size:clamp(36px,10vw,52px);max-width:12em;text-shadow:0 1px 18px rgba(13,40,24,.35)}
+.say p{margin-top:12px;max-width:44ch;font-size:18px;line-height:1.4;text-shadow:0 1px 10px rgba(13,40,24,.5)}
+.strip{position:relative;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.strip .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.acts{display:flex;flex-wrap:wrap;gap:12px;flex:0 0 100%}
+.acts .btn{padding-left:18px;padding-right:18px;flex:1 1 auto}
+.acts .outline{background:rgba(13,40,24,.35)}
+#film-play{font:600 16px/1 'Sofia Sans',sans-serif;color:#fff;background:rgba(13,40,24,.45);border:2px solid rgba(255,255,255,.75);border-radius:4px;min-height:44px;min-width:78px;cursor:pointer}
 .strip ol{flex:1;display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
-.strip li button{display:block;width:100%;padding:24px 0;background:none;border:0;color:#fff;font:600 16px/1.2 'Sofia Sans',sans-serif;text-align:left;cursor:pointer}
+.strip li button{display:block;width:100%;padding:20px 0;background:none;border:0;color:#fff;font:600 16px/1.2 'Sofia Sans',sans-serif;text-align:left;cursor:pointer}
 .strip i{display:block;height:5px;background:rgba(255,255,255,.38);overflow:hidden}
 .strip b{display:block;height:100%;background:var(--lime);transform:scaleX(0);transform-origin:0 0}
-.strip :focus-visible{outline-color:#fff}
+.film :focus-visible{outline-color:#fff}
 
 /* ---------- content blocks ---------- */
 .big{display:block;font-size:clamp(64px,11vw,132px);line-height:.95;color:var(--leaf);white-space:nowrap;letter-spacing:-.02em}
@@ -203,7 +203,8 @@ form{grid-template-columns:1fr 1fr}
 .spec dt,.spec dd{padding:16px 0;border-bottom:1px solid var(--rule)}
 .spec dd{text-align:right}
 body>footer .wrap{grid-template-columns:1fr 1fr}
-.say h1{font-size:clamp(52px,6.4vw,72px)}
+.say h1{font-size:clamp(48px,6.4vw,64px)}
+.acts{flex:0 0 auto}
 .say p{font-size:20px}
 .md{grid-template-columns:auto 1fr}
 .md .facts{grid-column:1/-1}
@@ -219,9 +220,10 @@ main>section,.tint,.dark{padding-top:104px;padding-bottom:104px}
 .name{font-size:36px}
 .split{grid-template-columns:5fr 6fr;gap:72px}
 .ask{grid-template-columns:4fr 8fr}
-.film{height:calc(100svh - var(--head) - 200px)}
-.say{grid-template-columns:1.15fr 1fr;gap:56px;align-items:start;padding-top:40px;padding-bottom:64px}
-.say h1{font-size:clamp(52px,5.2vw,72px)}
+.say{padding-top:clamp(24px,5vh,56px)}
+.say h1{font-size:clamp(48px,min(4.9vw,8.6vh),76px);max-width:none;white-space:nowrap}
+.say h1+p{font-size:21px;max-width:none}
+.strip{padding-bottom:22px}
 .strip ol{gap:10px}
 .services>div{grid-template-columns:3.4fr 5fr 2.8fr;align-items:baseline}
 .services .x{text-align:right}
@@ -239,12 +241,16 @@ body>footer .wrap{grid-template-columns:4fr 3fr 4fr 3fr;gap:48px}
 }
 /* phones held sideways: keep the headline short so the film stays visible */
 @media (max-height:520px) and (orientation:landscape){
-.film{min-height:0;height:calc(100svh - var(--head) - 56px)}
+.film{min-height:330px}
+.say{padding-top:12px}
+.say h1{font-size:28px;max-width:none}
+.say p{display:none}
+.acts{flex:0 0 auto}
 .acts{margin-top:10px !important}
 .btn{min-height:44px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#film-canvas,.frame img{transition:none}}
-@media print{.top,.opening .film,.strip,.photos,#enquiry{display:none}}
+@media print{.top,.film,.photos,#enquiry{display:none}}
 /* the project list turns into cards on phones */
 @media (max-width:699px){
 .list thead{position:absolute;left:-9999px}

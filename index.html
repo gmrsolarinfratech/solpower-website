@@ -28,14 +28,15 @@
 </div></header>
 <main id="main">
 
-<section class="opening" id="film" aria-label="A solar plant being built">
-<div class="film"><picture><source media="(max-aspect-ratio: 1/1)" srcset="img/film-tall.webp"><img src="img/film-wide.webp" width="1920" height="860" alt="A large solar plant from the air, with an eagle gliding over the rows of modules" fetchpriority="high"></picture>
-<canvas id="film-canvas" aria-hidden="true"></canvas><canvas id="film-melt" aria-hidden="true"></canvas></div>
-<div class="strip"><div class="wrap" hidden>
-<ol><li><button type="button" data-stage="0" aria-label="Show stage 1 of 8: Survey"><i><b></b></i></button></li><li><button type="button" data-stage="1" aria-label="Show stage 2 of 8: Load testing"><i><b></b></i></button></li><li><button type="button" data-stage="2" aria-label="Show stage 3 of 8: Ramming"><i><b></b></i></button></li><li><button type="button" data-stage="3" aria-label="Show stage 4 of 8: Trackers"><i><b></b></i></button></li><li><button type="button" data-stage="4" aria-label="Show stage 5 of 8: Cables"><i><b></b></i></button></li><li><button type="button" data-stage="5" aria-label="Show stage 6 of 8: Modules"><i><b></b></i></button></li><li><button type="button" data-stage="6" aria-label="Show stage 7 of 8: Switching on"><i><b></b></i></button></li><li><button type="button" data-stage="7" aria-label="Show stage 8 of 8: Finished plant"><i><b></b></i></button></li></ol><button type="button" id="film-play">Pause</button></div></div>
+<section class="film" id="film" aria-label="A solar plant being built">
+<picture><source media="(max-aspect-ratio: 1/1)" srcset="img/film-tall.webp"><img src="img/film-wide.webp" width="1920" height="1000" alt="A large solar plant from the air, with an eagle gliding over the rows of modules" fetchpriority="high"></picture>
+<canvas id="film-canvas" aria-hidden="true"></canvas><canvas id="film-melt" aria-hidden="true"></canvas>
+<div class="shade"></div>
 <div class="wrap say"><h1>We build solar plants, from the first pile to handover</h1>
-<div><p>Foundations, trackers, modules and electrical work for EPC contractors and developers in India, Bangladesh, Vietnam and Uzbekistan.</p>
-<p class="acts"><a class="btn" href="#enquiry">Send an enquiry</a><a class="btn outline" href="#projects">See our projects</a></p></div></div>
+<p>Foundations, trackers, modules and electrical work in India, Bangladesh, Vietnam and Uzbekistan.</p></div>
+<div class="strip"><div class="wrap">
+<p class="acts"><a class="btn" href="#enquiry">Send an enquiry</a><a class="btn outline" href="#projects">See our projects</a></p>
+<ol hidden><li><button type="button" data-stage="0" aria-label="Show stage 1 of 8: Survey"><i><b></b></i></button></li><li><button type="button" data-stage="1" aria-label="Show stage 2 of 8: Load testing"><i><b></b></i></button></li><li><button type="button" data-stage="2" aria-label="Show stage 3 of 8: Ramming"><i><b></b></i></button></li><li><button type="button" data-stage="3" aria-label="Show stage 4 of 8: Trackers"><i><b></b></i></button></li><li><button type="button" data-stage="4" aria-label="Show stage 5 of 8: Cables"><i><b></b></i></button></li><li><button type="button" data-stage="5" aria-label="Show stage 6 of 8: Modules"><i><b></b></i></button></li><li><button type="button" data-stage="6" aria-label="Show stage 7 of 8: Switching on"><i><b></b></i></button></li><li><button type="button" data-stage="7" aria-label="Show stage 8 of 8: Finished plant"><i><b></b></i></button></li></ol><button type="button" id="film-play" hidden>Pause</button></div></div>
 </section>
 
 <section class="wrap split proof" id="proof">
