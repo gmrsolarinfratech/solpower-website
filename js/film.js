@@ -14,7 +14,7 @@
   const buttons = [...box.querySelectorAll('[data-stage]')];
   const less = matchMedia('(prefers-reduced-motion: reduce)');
   /* the best second to show for each stage when nothing may move */
-  const STILL = [7.2, 13, 21.3, 31.2, 45.5, 58, 65, 88];
+  const STILL = [7.6, 13, 22.6, 34.2, 45, 63, 72, 97];
 
   function supported() {
     try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; }
@@ -82,7 +82,7 @@
 
   async function start() {
     try {
-      const film = await import('./plant-scene.js?v=27335d98');
+      const film = await import('./plant-scene.js?v=a1087c7a');
       ({ END, STAGES, DISSOLVE } = film);
       const people = await film.loadPeople('models/');
       scene = new film.PlantScene(canvas, { small: box.clientWidth < 700, people });
