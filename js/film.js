@@ -72,7 +72,7 @@
 
   async function start() {
     try {
-      const film = await import('./plant-scene.js');
+      const film = await import('./plant-scene.js?v=8035ea89');
       ({ END, STAGES, DISSOLVE } = film);
       const people = await film.loadPeople('models/');
       scene = new film.PlantScene(canvas, { small: box.clientWidth < 700, people });
