@@ -12,12 +12,12 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const M = () => new THREE.Matrix4();
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 
-export async function loadPeople(url) {
+export async function loadPeople(url, v = '') {          // v: a short code after each name, so an old saved copy is never mixed with a new film
   const pic = async (name, colour = true) => {
-    const t = await new THREE.TextureLoader().loadAsync(url + name); if (colour) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+    const t = await new THREE.TextureLoader().loadAsync(url + name + v); if (colour) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
   };
   const [buf, people, people1, people2, cloth, clothN, vestO, vestL] = await Promise.all([
-    fetch(url + 'worker.bin').then((r) => { if (!r.ok) throw new Error('worker.bin ' + r.status); return r.arrayBuffer(); }),
+    fetch(url + 'worker.bin' + v).then((r) => { if (!r.ok) throw new Error('worker.bin ' + r.status); return r.arrayBuffer(); }),
     pic('people.webp'), pic('people-1.webp'), pic('people-2.webp'), pic('cloth.webp'), pic('cloth-n.webp', false), pic('vest-orange.webp'), pic('vest-lime.webp'),
   ]);
   const n = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), o = 4 + n, geo = {};
