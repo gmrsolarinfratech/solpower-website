@@ -186,6 +186,7 @@ body>footer .name{color:#fff}
 body>footer .name span{color:var(--lime)}
 body>footer h2{font:700 18px/1.3 'Sofia Sans',sans-serif;color:#fff;margin-bottom:8px}
 body>footer a{color:#fff;display:inline-block;padding:4px 0}
+body>footer a:hover{color:var(--lime)}
 body>footer p+p{margin-top:10px}
 
 /* ---------- tablets ---------- */
