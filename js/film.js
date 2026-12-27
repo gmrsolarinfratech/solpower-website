@@ -1,9 +1,9 @@
 /* Plays the opening film (js/plant-scene.js) on the home page.
 
    A still picture shows first. The 3D film loads after the page is ready and
-   takes over from the same view. It stops when it is off screen, lowers its
-   sharpness on slow devices, and is left out where 3D is not available, so the
-   still picture stays. */
+   takes over from the same view. It stops when it is off screen, and is left out
+   where 3D is not available, so the still picture stays. On a slow device it
+   lowers its sharpness, but only when that really makes it run faster. */
 (() => {
   const box = document.getElementById('film');
   if (!box) return;
@@ -22,11 +22,15 @@
   if (!supported()) return;
 
   let scene, END, STAGES, DISSOLVE;
-  let t = 0, playing = false, visible = true, last = 0, raf = 0, stage = -1, sharp = 1, slow = 0, frames = 0;
+  let t = 0, playing = false, visible = true, last = 0, raf = 0, stage = -1;
+  let sharp = 1, slow = 0, frames = 0, before = 0, settled = false, warm = false;
 
   function size() {
     const w = box.clientWidth, h = box.clientHeight;
-    scene.resize(w, h, Math.min(devicePixelRatio || 1, w < 700 ? 1.75 : 1.6) * sharp);
+    /* a computer gets up to 2 dots a point, and never fewer than 1.5 to start with: that smooths the edges on an
+       ordinary screen. The limit on the total keeps very large screens running well. */
+    const best = w < 700 ? Math.min(devicePixelRatio || 1, 1.75) : Math.min(Math.max(devicePixelRatio || 1, 1.5), 2, Math.sqrt(5.6e6 / (w * h)));
+    scene.resize(w, h, best * sharp);
   }
   function progress() {
     let s = STAGES.length - 1;                                   // before the survey we look at the finished plant
@@ -58,11 +62,17 @@
     const gap = Math.max(0, time - last); last = time;
     if (gap < 400) {
       t += Math.min(gap, 60) / 1000; if (t >= END) t -= END;
-      /* too slow for this device: draw fewer dots, in steps */
+      /* Too slow: draw fewer dots, one step at a time. If a step does not help, the computer itself is holding the
+         speed down (saving battery, for example), so go back to the sharper picture and leave it there. */
       frames += 1; slow += gap;
-      if (frames === 45) {
+      if (frames === 60) {
         const average = slow / frames; frames = 0; slow = 0;
-        if (average > 26 && sharp > 0.5) { sharp *= 0.8; size(); }
+        if (!warm) warm = true;                                  // the first second is always slow: do not count it
+        else if (!settled) {
+          if (before && average > before * 0.88) { sharp /= 0.8; settled = true; size(); }
+          else if (average > 24 && sharp > 0.55) { before = average; sharp *= 0.8; size(); }
+          else before = 0;
+        }
       }
     }
     paint(); next();
@@ -72,7 +82,7 @@
 
   async function start() {
     try {
-      const film = await import('./plant-scene.js?v=8035ea89');
+      const film = await import('./plant-scene.js?v=27335d98');
       ({ END, STAGES, DISSOLVE } = film);
       const people = await film.loadPeople('models/');
       scene = new film.PlantScene(canvas, { small: box.clientWidth < 700, people });

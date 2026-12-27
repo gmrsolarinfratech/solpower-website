@@ -289,7 +289,7 @@ export class PlantScene {
   /* ---------- sun, sky and mist ---------- */
   light() {
     this.sun = new THREE.DirectionalLight('#fff', 3);
-    const sh = this.sun.shadow, q = 21; sh.mapSize.setScalar(this.small ? 1024 : 2048);
+    const sh = this.sun.shadow, q = 21; sh.mapSize.setScalar(this.small ? 1024 : 3072);
     Object.assign(sh.camera, { left: -q, right: q, top: q, bottom: -q, near: 5, far: 130 }); sh.bias = -0.0006; sh.normalBias = 0.03; sh.radius = 3;
     this.sun.castShadow = true;
     this.hemi = new THREE.HemisphereLight('#cfe3ff', '#b08a58', 1);
@@ -327,7 +327,7 @@ export class PlantScene {
 
   /* ---------- the ground, with a slot cut out for the trench ---------- */
   ground() {
-    this.noise.anisotropy = 8;
+    this.noise.anisotropy = 16;
     this.HU = { uA: { value: 0 }, uB: { value: 0 } };              // the soil heap lies between these two points
     const heapY = 'float hk = smoothstep(uA - .2, uA + 1.3, position.x) * (1. - smoothstep(uB - 1.3, uB + .2, position.x)); transformed.y = transformed.y * hk - (1. - hk) * .06;';
     const soil = (color, heap) => {
@@ -554,7 +554,7 @@ export class PlantScene {
     this.ram = build([[cyl(0.08, 0.08, 0.16), '#B9C2C6', [0, 0.16, 0]], [cyl(0.075, 0.075, 0.07, 6), '#58646A', [0, 0.275, 0]]]); this.test.add(this.ram);
     this.dial = new THREE.Group(); this.dial.scale.setScalar(0.42); this.dial.position.set(0, 2.02, 0.02); this.dial.add(build([[cyl(0.3, 0.3, 0.08, 24), C.white, [0, 0, 0], [Math.PI / 2, 0, 0]], [new THREE.TorusGeometry(0.3, 0.035, 6, 24), C.dark, [0, 0, 0.03]], [box(0.05, 0.5, 0.05), '#58646A', [0, -0.5, 0]]]));
     this.needle = build([[box(0.035, 0.25, 0.02), '#D8301F', [0, 0.1, 0.07]]]); this.dial.add(this.needle); this.test.add(this.dial); S.add(this.test);
-    this.test.add(build([[rbox(0.5, 0.12, 0.2, 0.03), '#C9452F', [1.0, 0.1, 0.62]], [cyl(0.055, 0.055, 0.42, 14), '#3B4347', [1.0, 0.2, 0.62], [0, 0, H2]], [hose([[0.78, 0.2, 0.62], [0.5, 0.05, 0.5], [0.3, 0.5, 0.3], [0.13, 1.5, 0.08]], 0.014), '#15181A']]));
+    this.test.add(build([[rbox(0.5, 0.12, 0.2, 0.03), '#C9452F', [1.0, 0.1, 0.62]], [cyl(0.055, 0.055, 0.42, 14), '#3B4347', [1.0, 0.2, 0.62], [0, 0, H2]], [hose([[0.78, 0.2, 0.62], [0.5, 0.05, 0.5], [0.3, 0.5, 0.36], [0.2, 1.3, 0.27], [0.1, 1.54, 0.08]], 0.014), '#15181A']]));
     this.lever = build([[rod([0, 0, 0], [0, 0.72, 0], 0.014, 8), '#A9B2B6'], [rod([0, 0.62, 0], [0, 0.74, 0], 0.021, 8), '#15181A']]); this.lever.position.set(1.18, 0.18, 0.62); this.test.add(this.lever);
     /* total station */
     this.station = build([[cyl(0.025, 0.035, 1.25, 6), '#C98F0C', [0.2, 0.6, 0.12], [0.2, 0, 0.3]], [cyl(0.025, 0.035, 1.25, 6), '#C98F0C', [-0.2, 0.6, 0.12], [0.2, 0, -0.3]], [cyl(0.025, 0.035, 1.25, 6), '#C98F0C', [0, 0.6, -0.2], [-0.32, 0, 0]], [box(0.22, 0.3, 0.2), C.rig, [0, 1.36, 0]], [cyl(0.06, 0.06, 0.28), C.dark, [-0.02, 1.38, 0], [0, 0, Math.PI / 2]]]); S.add(this.station);
@@ -634,7 +634,7 @@ export class PlantScene {
       const fx = p[6]; look.x = lerp(look.x, fx, tall * 0.85 * (1 - high)); pos.x = lerp(pos.x, fx + (pos.x - p[3]) * 0.6, tall * 0.7 * (1 - high));
       pos.sub(look).multiplyScalar(1 + tall * 0.22 * (1 - high)).add(look);
     }
-    this.cam.fov = lerp(38, 54, tall); this.cam.near = lerp(0.3, 6, high); this.cam.position.copy(pos); this.cam.lookAt(look);
+    this.cam.fov = lerp(46, 54, tall); this.cam.near = lerp(0.3, 6, high); this.cam.position.copy(pos); this.cam.lookAt(look);
     this.cam.updateProjectionMatrix(); this.cam.updateMatrixWorld();
     this.s.fog.near = lerp(60, 420, high); this.s.fog.far = lerp(7200, 6200, high);
     this.sky.position.copy(pos);
