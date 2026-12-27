@@ -108,6 +108,7 @@ const PROJECTS = [
   ["Noorsar, Bikaner, Rajasthan", "India", "Load testing", "Tata Power Solar", "225"],
   ["Sanes, Gujarat", "India", "Load testing", "Tata Power Solar", "55"],
   ["Pachham, Gujarat", "India", "Load testing", "Tata Power Solar", "40"],
+  ["Ganjam Hills, Gujarat", "India", "Load testing", "Tata Power Solar", "40"],
   ["Partur, Maharashtra", "India", "Load testing", "Tata Power Solar", "100"],
   ["Domjuri, Jharkhand", "India", "Load testing", "Tata Power Solar", "15"],
   ["Bikaner, Rajasthan", "India", "Load testing", "Ayana Renewable Power", "300"],

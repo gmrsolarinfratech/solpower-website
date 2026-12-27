@@ -82,9 +82,9 @@
 
   async function start() {
     try {
-      const film = await import('./plant-scene.js?v=e928f79e');
+      const film = await import('/js/plant-scene.js');
       ({ END, STAGES, DISSOLVE } = film);
-      const people = await film.loadPeople('models/', '?v=dd672a02');
+      const people = await film.loadPeople('/models/');
       scene = new film.PlantScene(canvas, { small: box.clientWidth < 700, people });
     } catch (e) { console.warn('The film could not start', e); return; }
     if (less.matches) t = STILL[7];
