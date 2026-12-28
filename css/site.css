@@ -284,7 +284,7 @@ tbody th,tbody td,tfoot th,tfoot td{padding:12px 0}
 .mw{font-size:24px}
 .pic{grid-template-columns:300px 1fr;gap:28px}
 .frame{max-width:1116px;height:min(37vw,520px);margin:0 auto}
-.people{grid-template-columns:repeat(4,1fr);gap:40px 28px;max-width:1040px}
+.people{grid-template-columns:repeat(3,1fr);gap:44px 32px;max-width:900px}
 .initials{font-size:52px}
 .md{grid-template-columns:200px 1fr auto;gap:44px;align-items:center}
 .md>img{width:200px}
