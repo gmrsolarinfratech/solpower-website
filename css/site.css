@@ -146,8 +146,6 @@ blockquote footer{background:none;padding:12px 0 0;color:var(--soft)}
 .people{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;margin-top:40px}
 .people li{padding-bottom:32px}
 .people img{width:100%;height:auto;background:#DFE7E3}
-.people li:first-child{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center}
-.people li:first-child div{grid-column:2/-1}
 .people h3{margin-top:14px}
 .role{font-weight:600;color:var(--soft)}
 .people p{margin-top:4px;line-height:1.4}
@@ -216,7 +214,7 @@ body>footer p+p{margin-top:10px}
 .wrap{padding-left:32px;padding-right:32px}
 .two,.cases{grid-template-columns:1fr 1fr}
 .three{grid-template-columns:repeat(3,1fr)}
-.people{grid-template-columns:repeat(4,1fr);column-gap:20px}.people li:first-child h3{font-size:30px}.people li:first-child p{font-size:19px}.people li:not(:first-child) p{font-size:16px}
+.people{grid-template-columns:repeat(5,1fr);column-gap:16px}.people h3{font-size:18px}.people p{font-size:15px}
 form{grid-template-columns:1fr 1fr}
 .full{grid-column:1/-1}
 .filters{grid-template-columns:240px 240px 1fr}
@@ -286,7 +284,7 @@ tbody th,tbody td,tfoot th,tfoot td{padding:12px 0}
 .mw{font-size:24px}
 .pic{grid-template-columns:300px 1fr;gap:28px}
 .frame{max-width:1116px;height:min(37vw,520px);margin:0 auto}
-.people{column-gap:28px}.people li:not(:first-child) p{font-size:17px}
+.people{column-gap:24px}.people h3{font-size:20px}.people p{font-size:16px}
 .md{grid-template-columns:200px 1fr auto;gap:44px;align-items:center}
 .md>img{width:200px}
 .md .facts{grid-column:auto;align-self:center;margin:0}
